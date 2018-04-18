@@ -479,7 +479,63 @@ if you want to enable CAN bus driver automatically, comment the "blacklist mttca
 For a quick setup please check the below J26 pin description on Jetson TX1/TX2.
 ![jetson-j26-pinout](https://user-images.githubusercontent.com/23667624/32313155-4d5e57e2-bf99-11e7-92be-8f5d0ca79acf.jpg)  
   
-## 참고 사이트  
+# Pololu 100:1 geared DC motor with 64 CPR encoder   
+This gearmotor is a powerful 12V brushed DC motor with a 102.083:1 metal gearbox and an integrated quadrature encoder that provides a resolution of 64 counts per revolution of the motor shaft, which corresponds to 6533 counts per revolution of the gearbox’s output shaft. These units have a 0.61"-long, 6 mm-diameter D-shaped output shaft. 
+  
+# RoboClaw DC motor controller with ROS
+You can download and launch the ROS drivier for RoboClaw motor controller as follow.
+```
+$ cd <workspace>/src
+$ git clone https://github.com/doisyg/roboclaw_ros.git
+$ cd <workspace>
+$ catkin_make
+$ source devel/setup.bash
+$ roslaunch roboclaw_node roboclaw.launch
+```
+  
+**Parameters**  
+The launch file can be configure at the command line with arguments, by changing the value in the launch file or through the rosparam server.  
+
+| Parameter       | Default      | Definition                                        |
+|-----------------|--------------|---------------------------------------------------|
+| dev             | /dev/ttyACM0 | Dev that is the Roboclaw                          |
+| baud            | 115200       | Baud rate the Roboclaw is configured for          |
+| address         | 128          | The address the Roboclaw is set to, 128 is 0x80   |
+| max_speed       | 2.0          | Max speed allowed for motors in meters per second |
+| ticks_per_meter | 4342.2       | The number of encoder ticks per meter of movement |
+| base_width      | 0.315        | Width from one wheel edge to another in meters    |
+  
+  
+Calculate 'max_speed' and 'ticks_per_meter' parameters as following:
+1. Maximum speed = (11000 / 60 / 102.083) x 0.15 x pi = 0.8463 m/s  
+- 11000 RPM at 12V no load
+- Gearing is 102.083:1 
+- Wheel diameter is 15cm  
+  
+  
+2. Ticks per meter = 13906 tick/m
+- 6553 ticks per wheel revolution
+- Distance per tick = pi x 0.15 / 6553 = 0.000071912 m/tick
+  
+# URG node(Hokuyo LiDAR) for ROS  
+URG is scanning laser range finder of Hokuyo Automatic Co., for robots, autonomous systems and security systems. Hokuyo provides ROS drivers of their products. Install drivers & launch node as follow :  
+```
+$ cd <catkin_workspace>/src
+$ git clone https://github.com/ros-drivers/driver_common.git
+$ git clone https://github.com/ros-perception/laser_proc.git
+$ git clone https://github.com/ros-drivers/urg_c.git
+$ git clone https://github.com/ros-drivers/urg_node.git
+$ cd <catkin_wokspace>
+$ catkin_make
+$ source devel/setup.bash
+$ roslauch urg_node urg_lidar.launch
+```
+  
+You will able to see following window via rviz(add 'LaserScan' topic)  
+![hokuyo](https://user-images.githubusercontent.com/23667624/32165897-948210ee-bda7-11e7-88cb-94c4dbe3d20e.png)   
+
+  
+## References
 1. http://qiita.com/kndt84/items/a32d07350ad8184ea25e
 2. https://devtalk.nvidia.com/default/topic/974063/jetson-tx1/caffe-failed-with-py-faster-rcnn-demo-py-on-tx1/
 3. https://github.com/rbgirshick/py-faster-rcnn/issues/237
@@ -508,4 +564,7 @@ For a quick setup please check the below J26 pin description on Jetson TX1/TX2.
 26. https://devtalk.nvidia.com/default/topic/988568/qt-5-7-or-later-on-tx1-local-or-cross-/ (qt install issue)
 27. https://devtalk.nvidia.com/default/topic/1025010/how-to-use-can-on-jetson-tx2-/?offset=2 (CAN setup)
 28. https://code.google.com/archive/p/slide-33/downloads (Dynamixel library for arduino)
-29. https://github.com/ipa-mdl/ros_canopen/tree/feature/can-filter (ros_canopen filter
+29. https://github.com/ipa-mdl/ros_canopen/tree/feature/can-filter (ros_canopen filter)
+30. https://www.pololu.com/product/1446
+31. https://github.com/sonyccd/roboclaw_ros
+32. https://github.com/doisyg/roboclaw_ros (modifyed ros driver of roboclaw)
